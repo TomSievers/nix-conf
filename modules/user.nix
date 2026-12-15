@@ -124,6 +124,10 @@ in
             # Hint for using wayland instead of X
             home.sessionVariables.NIXOS_OZONE_WL = "1";
 
+            # pipx installs here; replaces the line pipx wrote into ~/.zprofile, which
+            # home-manager now manages.
+            home.sessionPath = [ "$HOME/.local/bin" ];
+
             # Copy wallpaper to user location
             home.file."/home/${cfg.username}/wallpapers/bg.jpg".source = ../wallpapers/wallpaper.jpg;
 
@@ -161,7 +165,7 @@ in
               gimp
               calibre
               teams-for-linux
-              libreoffice-fresh
+              libreoffice
               openscad
 
               # Windows compatibility
@@ -272,7 +276,9 @@ in
             programs.claude-code = {
               enable = true;
               package = pkgs.symlinkJoin {
-                name = "claude-code-konnect";
+                # The version lets home-manager pick its version-gated plugin handling.
+                name = "claude-code-konnect-${pkgs.unstable.claude-code.version}";
+                inherit (pkgs.unstable.claude-code) version;
                 paths = [ pkgs.unstable.claude-code ];
                 nativeBuildInputs = [ pkgs.makeWrapper ];
                 postBuild = ''
@@ -281,7 +287,7 @@ in
                 '';
                 inherit (pkgs.unstable.claude-code) meta;
               };
-              plugins = [ "${pkgs.konnect-claude}/plugin" ];
+              plugins.konnect-hooks = "${pkgs.konnect-claude}/plugin";
             };
 
             # OpenAI Codex CLI as a secondary agent, from unstable for recent releases.

@@ -2,16 +2,16 @@
   description = "Tom's NixOS configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     open-bamboo-networking = {
-      url = "git+https://codeberg.org/TomSievers/open-bamboo-networking-nixos.git?ref=master";
+      url = "git+https://codeberg.org/TomSievers/open-bamboo-networking-nixos.git?ref=develop";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -39,13 +39,6 @@
         hostName: modulePath:
         let
           overlays = [
-            (final: prev: {
-              minicom = prev.minicom.overrideAttrs (old: {
-                patches = (old.patches or [ ]) ++ [
-                  ./patches/minicom-glibc-baudrate-fix.patch
-                ];
-              });
-            })
             (final: prev: {
               # Konnect picks up this kicad too, so both always use the same version.
               kicad = if useUnstableKicad then final.unstable.kicad else prev.kicad;

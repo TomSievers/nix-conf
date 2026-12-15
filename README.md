@@ -23,7 +23,8 @@ hosts/<name>/           per-host config, hardware config, host-only extras
 modules/system/         NixOS modules (boot, network, power, packages, ...)
 modules/desktop/        desktop environments (gnome, hyprland)
 modules/user.nix        the user account and its home-manager config
-conf/ wallpapers/ patches/   files referenced by the modules
+pkgs/                   local packages (konnect, saleae-logic-2) added via overlay
+conf/ wallpapers/       files referenced by the modules
 ```
 
 Packages: system/root-level tools go in `modules/system/packages.nix`, user

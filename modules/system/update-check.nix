@@ -1,4 +1,4 @@
-# Notify logged-in users when the flake inputs (e.g. nixpkgs 26.05) have new
+# Notify logged-in users when the flake inputs (e.g. nixpkgs 26.11) have new
 # commits upstream, so `system-upgrade` has something to install. Only checks
 # with `git ls-remote`; it never downloads sources or touches flake.lock.
 
