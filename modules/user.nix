@@ -108,7 +108,18 @@ in
                   Options = "bind";
                 };
               };
+              codex-config = {
+                autoStart = true;
+                device = "/home/${cfg.username}/.codex";
+                extraConfig.Volume = {
+                  Type = "none";
+                  Options = "bind";
+                };
+              };
             };
+
+            # The bind volume needs ~/.codex to exist before codex has run once.
+            systemd.user.tmpfiles.rules = [ "d %h/.codex 0700 - - -" ];
 
             # Hint for using wayland instead of X
             home.sessionVariables.NIXOS_OZONE_WL = "1";
@@ -185,7 +196,7 @@ in
                 # See modules/system/nix-gc-comprehensive.nix.
                 system-clean = "sudo nix-comprehensive-gc";
 
-                # Update only the unstable nixpkgs input (used for claude-code), then rebuild.
+                # Update only the unstable nixpkgs input (used for claude-code and codex), then rebuild.
                 nix-bump-unstable = "nix flake update nixpkgs-unstable --flake ${flakeDir} && ${rebuild}";
               };
 
@@ -271,6 +282,12 @@ in
                 inherit (pkgs.unstable.claude-code) meta;
               };
               plugins = [ "${pkgs.konnect-claude}/plugin" ];
+            };
+
+            # OpenAI Codex CLI as a secondary agent, from unstable for recent releases.
+            programs.codex = {
+              enable = true;
+              package = pkgs.unstable.codex;
             };
 
             # Konnect's skills and agents, linked file by file so other entries stay untouched.

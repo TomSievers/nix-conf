@@ -1,5 +1,6 @@
 # Hardware access for embedded development. The tools themselves come from
 # project devshells; this only installs the udev rules so they work without root.
+# Exception: Saleae Logic 2 is a standalone GUI app, so it is installed system-wide.
 
 { pkgs, ... }:
 
@@ -13,5 +14,8 @@
     stlink
     openocd
     teensy-udev-rules
+    saleae-logic-2 # ships etc/udev/rules.d/99-SaleaeLogic.rules
   ];
+
+  environment.systemPackages = [ pkgs.saleae-logic-2 ];
 }

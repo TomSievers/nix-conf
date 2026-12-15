@@ -51,6 +51,8 @@
               kicad = if useUnstableKicad then final.unstable.kicad else prev.kicad;
               konnect = final.callPackage ./pkgs/konnect.nix { };
               konnect-claude = final.callPackage ./pkgs/konnect-claude.nix { };
+              # Newer than nixpkgs; see pkgs/saleae-logic-2.nix.
+              saleae-logic-2 = final.callPackage ./pkgs/saleae-logic-2.nix { };
             })
             (final: prev: {
               unstable = import inputs.nixpkgs-unstable {

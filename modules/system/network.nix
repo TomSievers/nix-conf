@@ -22,6 +22,7 @@
     192.168.2.9 cam2.home.arpa
     192.168.2.9 cam3.home.arpa
     192.168.2.9 esphome.home.arpa
+    192.168.2.9 quadman.elembit.cc
   '';
 
   # Enable mDNS and Avahi for local network service discovery.

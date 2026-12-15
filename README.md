@@ -11,7 +11,7 @@ After that, the shell aliases work from any directory:
 
 - `update`: rebuild the current host.
 - `system-upgrade`: update all flake inputs, then rebuild.
-- `nix-bump-unstable`: update only `nixpkgs-unstable`, then rebuild.
+- `nix-bump-unstable`: update only `nixpkgs-unstable` (claude-code, codex), then rebuild.
 - `system-clean`: delete old generations and collect garbage.
 
 ## Layout
