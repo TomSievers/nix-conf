@@ -94,12 +94,15 @@ in
       {
         imports = [
           inputs.open-bamboo-networking.homeManagerModules.default
+          ./home/claude-accounts.nix
         ];
         config = mkMerge [
           {
             services.podman.enable = true;
 
             services.podman.volumes = {
+              # ~/.claude links to the active Claude account (programs.claude-accounts), so
+              # containers get whichever account was active when they started.
               claude-config = {
                 autoStart = true;
                 device = "/home/${cfg.username}/.claude";
@@ -281,13 +284,40 @@ in
                 inherit (pkgs.unstable.claude-code) version;
                 paths = [ pkgs.unstable.claude-code ];
                 nativeBuildInputs = [ pkgs.makeWrapper ];
+                # Also picks the account's config dir, see programs.claude-accounts below.
                 postBuild = ''
                   wrapProgram $out/bin/claude \
+                    ${escapeShellArgs config.programs.claude-accounts.wrapperArgs} \
                     --add-flags "--mcp-config=${pkgs.konnect-claude}/mcp.json"
                 '';
                 inherit (pkgs.unstable.claude-code) meta;
               };
-              plugins.konnect-hooks = "${pkgs.konnect-claude}/plugin";
+            };
+
+            # Separate work and personal Claude logins (~/.claude-work, ~/.claude-personal).
+            # `claude-account` lists/switches, `claude-work`/`claude-personal` run one session
+            # on a given account. See modules/home/claude-accounts.nix.
+            programs.claude-accounts = {
+              enable = true;
+              accounts = [
+                "work"
+                "personal"
+              ];
+              default = "work";
+              # Konnect's skills, agents and hooks plugin in every account. Linked file by file
+              # so other entries stay untouched; the plugin as one directory link, like
+              # programs.claude-code.plugins does.
+              files = {
+                "skills" = {
+                  source = "${pkgs.konnect-claude}/skills";
+                  recursive = true;
+                };
+                "agents" = {
+                  source = "${pkgs.konnect-claude}/agents";
+                  recursive = true;
+                };
+                "skills/konnect-hooks".source = "${pkgs.konnect-claude}/plugin";
+              };
             };
 
             # OpenAI Codex CLI as a secondary agent, from unstable for recent releases.
@@ -296,16 +326,7 @@ in
               package = pkgs.unstable.codex;
             };
 
-            # Konnect's skills and agents, linked file by file so other entries stay untouched.
             home.file = {
-              ".claude/skills" = {
-                source = "${pkgs.konnect-claude}/skills";
-                recursive = true;
-              };
-              ".claude/agents" = {
-                source = "${pkgs.konnect-claude}/agents";
-                recursive = true;
-              };
               # Marker `konnect init` writes; Konnect reports its guidance as not installed without it.
               ".konnect/.installed-claude".text = pkgs.konnect.version;
             };
