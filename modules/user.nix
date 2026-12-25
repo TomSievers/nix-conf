@@ -61,6 +61,15 @@ in
       default = "amuse";
       description = "Which zsh theme to use, defaults to amuse.";
     };
+
+    claudeAccounts = mkOption {
+      type = types.bool;
+      default = false;
+      description = ''
+        Separate work and personal Claude Code accounts (~/.claude-work, ~/.claude-personal)
+        with the `claude-account` switcher. When off, Claude Code uses plain ~/.claude.
+      '';
+    };
   };
 
   config = mkIf cfg.enable {
@@ -101,7 +110,7 @@ in
             services.podman.enable = true;
 
             services.podman.volumes = {
-              # ~/.claude links to the active Claude account (programs.claude-accounts), so
+              # With claudeAccounts, ~/.claude links to the active Claude account, so
               # containers get whichever account was active when they started.
               claude-config = {
                 autoStart = true;
@@ -284,10 +293,10 @@ in
                 inherit (pkgs.unstable.claude-code) version;
                 paths = [ pkgs.unstable.claude-code ];
                 nativeBuildInputs = [ pkgs.makeWrapper ];
-                # Also picks the account's config dir, see programs.claude-accounts below.
+                # With claudeAccounts, also picks the account's config dir (see below).
                 postBuild = ''
                   wrapProgram $out/bin/claude \
-                    ${escapeShellArgs config.programs.claude-accounts.wrapperArgs} \
+                    ${optionalString cfg.claudeAccounts (escapeShellArgs config.programs.claude-accounts.wrapperArgs)} \
                     --add-flags "--mcp-config=${pkgs.konnect-claude}/mcp.json"
                 '';
                 inherit (pkgs.unstable.claude-code) meta;
@@ -296,8 +305,9 @@ in
 
             # Separate work and personal Claude logins (~/.claude-work, ~/.claude-personal).
             # `claude-account` lists/switches, `claude-work`/`claude-personal` run one session
-            # on a given account. See modules/home/claude-accounts.nix.
-            programs.claude-accounts = {
+            # on a given account. See modules/home/claude-accounts.nix. Only on hosts that
+            # set user.claudeAccounts.
+            programs.claude-accounts = mkIf cfg.claudeAccounts {
               enable = true;
               accounts = [
                 "work"
@@ -338,6 +348,22 @@ in
 
             home.stateVersion = "26.05"; # or your system version
           }
+          # Without claudeAccounts: Konnect's skills, agents and hooks plugin in plain ~/.claude
+          # (with it, programs.claude-accounts.files puts them in every account dir).
+          (mkIf (!cfg.claudeAccounts) {
+            programs.claude-code.plugins.konnect-hooks = "${pkgs.konnect-claude}/plugin";
+            # Linked file by file so other entries stay untouched.
+            home.file = {
+              ".claude/skills" = {
+                source = "${pkgs.konnect-claude}/skills";
+                recursive = true;
+              };
+              ".claude/agents" = {
+                source = "${pkgs.konnect-claude}/agents";
+                recursive = true;
+              };
+            };
+          })
           cfg.homeConfig
         ];
       };

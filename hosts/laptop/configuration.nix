@@ -8,6 +8,9 @@
 
   power.isLaptop = true;
 
+  # Separate work and personal Claude Code accounts, see modules/home/claude-accounts.nix.
+  user.claudeAccounts = true;
+
   fileSystems."/mnt/share" = {
     device = "192.168.2.9:/mnt/share";
     fsType = "nfs";
