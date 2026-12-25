@@ -8,7 +8,7 @@
   ];
 
   # TODO: set to the path of this repo's checkout on the desktop.
-  # nixConf.flakeDir = "/etc/nixos/...";
+  nixConf.flakeDir = "/etc/nixos/fragments";
 
   # Extra data disk at /data (because Arduino IDE).
   fileSystems."/data" = {
